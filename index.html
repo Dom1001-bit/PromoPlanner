@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promotion Calendar</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="https://i.imgur.com/5yLobUC.jpeg" type="image/jpeg">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FullCalendar CSS & JS -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom Overrides for FullCalendar for a Modern Aesthetic */
+        .fc {
+            font-family: inherit;
+            color: #27272a;
+        }
+        .fc-theme-standard .fc-scrollgrid {
+            border: 1px solid #e4e4e7 !important; /* zinc-200 */
+            border-radius: 0.75rem;
+            overflow: hidden;
+            background-color: #ffffff;
+        }
+        .fc-theme-standard td, .fc-theme-standard th {
+            border-color: #f4f4f5 !important; /* zinc-100 */
+        }
+        .fc-col-header-cell-cushion {
+            padding: 0.875rem 0 !important;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #71717a; /* zinc-500 */
+        }
+        .fc-daygrid-day-number {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #52525b; /* zinc-600 */
+            padding: 0.5rem 0.75rem !important;
+        }
+        .fc-day-today {
+            background-color: #ecfdf5 !important; /* soft emerald highlight */
+        }
+        .fc-day-today .fc-daygrid-day-top {
+            display: flex;
+            justify-content: flex-end;
+        }
+        .fc-day-today .fc-daygrid-day-number {
+            background-color: #10b981 !important; /* emerald-500 */
+            color: white !important;
+            border-radius: 9999px !important;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 4px;
+            padding: 0 !important;
+            box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+        }
+        .fc .fc-toolbar-title {
+            font-size: 1.25rem !important;
+            font-weight: 800 !important;
+            color: #18181b; /* zinc-900 */
+            letter-spacing: -0.025em;
+        }
+        .fc .fc-button-primary {
+            background-color: #ffffff !important;
+            color: #3f3f46 !important; /* zinc-700 */
+            border: 1px solid #e4e4e7 !important; /* zinc-200 */
+            text-transform: capitalize !important;
+            border-radius: 0.5rem !important;
+            padding: 0.4rem 0.875rem !important;
+            font-weight: 600 !important;
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05) !important;
+            transition: all 0.2s ease !important;
+        }
+        .fc .fc-button-primary:hover {
+            background-color: #f4f4f5 !important; /* zinc-100 */
+            color: #18181b !important;
+            border-color: #d4d4d8 !important; /* zinc-300 */
+        }
+        .fc .fc-button-primary:not(:disabled).fc-button-active,
+        .fc .fc-button-primary:not(:disabled):active {
+            background-color: #f4f4f5 !important; /* zinc-100 */
+            border-color: #d4d4d8 !important; /* zinc-300 */
+            color: #18181b !important;
+            box-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05) !important;
+        }
+        .fc-event {
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-radius: 6px !important;
+            border-width: 1px !important;
+            font-weight: 600 !important;
+            padding: 3px 6px !important;
+            margin: 2px 4px !important;
+        }
+        .fc-event:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.08);
+            z-index: 5;
+        }
+        .fc-event-main {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        /* Hide scrollbar for table but allow scrolling */
+        .hide-scrollbar::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .hide-scrollbar::-webkit-scrollbar-track {
+            background: transparent; 
+        }
+        .hide-scrollbar::-webkit-scrollbar-thumb {
+            background: #e4e4e7; /* zinc-200 */
+            border-radius: 10px;
+        }
+        .hide-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #d4d4d8; /* zinc-300 */
+        }
+        /* Financial columns toggle */
+        .hide-financials .fin-col {
+            display: none !important;
+        }
+        /* Schedule Mode Toggles */
+        .schedule-mode-active .standard-col {
+            display: none !important;
+        }
+        .schedule-col {
+            display: none;
+        }
+        .schedule-mode-active .schedule-col {
+            display: table-cell;
+        }
+        /* Expandable Cell Toggle */
+        .expandable-cell.expanded {
+            white-space: normal !important;
+            max-width: none !important;
+            min-width: 250px !important;
+        }
+        /* Drag and Drop Visual Feedback */
+        .drag-handle {
+            cursor: grab;
+            display: inline-block;
+            padding: 4px;
+        }
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+        tr.drag-over td {
+            border-top: 2px dashed #3b82f6 !important;
+        }
+        tr.dragging {
+            background-color: #f8fafc;
+        }
+        /* Modern Inputs */
+        .modern-input {
+            background-color: #fafafa;
+            border: 1px solid #e4e4e7;
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            outline: none;
+            transition: all 0.2s ease;
+            color: #27272a;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+        }
+        .modern-input:focus {
+            background-color: #ffffff;
+            border-color: #a1a1aa;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02), 0 0 0 3px rgba(24, 24, 27, 0.05);
+        }
+        /* Column Resizer */
+        .resizer {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 8px;
+            cursor: col-resize;
+            user-select: none;
+            z-index: 10;
+            border-right: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .resizer:hover, .resizer.resizing {
+            border-right-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-[#fafafa] min-h-screen font-sans text-zinc-800 selection:bg-zinc-200 antialiased">
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-[#fafafa] z-[100] flex flex-col items-center justify-center">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-zinc-800 mb-4"></div>
+        <p class="text-zinc-500 font-medium text-sm tracking-wide uppercase">Connecting Workspace...</p>
+    </div>
+
+    <!-- Error Toast -->
+    <div id="errorToast" class="hidden fixed top-4 right-4 bg-red-50 text-red-600 border border-red-200 px-6 py-3 rounded-xl shadow-lg z-[110] flex items-center gap-2 transition-opacity font-medium text-sm">
+        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+        <span id="errorMsg">An error occurred.</span>
+    </div>
+
+    <!-- Auth View -->
+    <div id="authView" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-zinc-100 p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="mb-5 flex justify-center">
+                    <!-- Brand Logo: Attempts to load local file, falls back to styled FA HTML if on Canvas -->
+                    <img src="https://i.postimg.cc/nhNGdRwW/Fit-Active-Sports-Logo-Black2.png" 
+                         onerror="this.outerHTML='<div class=\'flex flex-col items-center justify-center text-zinc-900\'><div class=\'text-6xl font-black italic tracking-tighter leading-none mb-1\'>FA</div><div class=\'text-[11px] font-bold tracking-[0.25em] uppercase whitespace-nowrap\'>Fit Active Sports</div></div>'" 
+                         alt="Fit Active Sports Logo" 
+                         class="h-28 w-auto object-contain drop-shadow-sm">
+                </div>
+                <h2 class="text-2xl font-bold text-zinc-900 tracking-tight mt-6">PromoPlanner</h2>
+                <p class="text-zinc-500 mt-2 text-sm">Access your secure workspace</p>
+            </div>
+
+            <form id="authForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-600 mb-1.5 uppercase tracking-wider">Email</label>
+                    <input type="email" id="authEmail" required class="modern-input w-full">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-600 mb-1.5 uppercase tracking-wider">Password</label>
+                    <input type="password" id="authPassword" required minlength="6" class="modern-input w-full">
+                </div>
+                
+                <button type="submit" id="authSubmitBtn" class="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-semibold py-3 px-4 rounded-xl transition-all shadow-sm mt-6 flex justify-center items-center">
+                    Log In
+                </button>
+            </form>
+
+            <div class="mt-6 text-center text-sm text-zinc-500">
+                <span id="authModeText">Need an account?</span>
+                <button id="toggleAuthMode" type="button" class="text-zinc-900 font-semibold hover:underline ml-1">Sign Up</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Container -->
+    <div id="appContainer" class="hidden">
+        <!-- Navbar -->
+        <nav class="bg-white border-b border-zinc-200/80 sticky top-0 z-40 backdrop-blur-md bg-white/90 shadow-sm">
+            <div class="w-full mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16 items-center">
+                    <div class="flex items-center gap-3">
+                        <!-- Brand Logo Navbar Version -->
+                        <img src="https://i.postimg.cc/nhNGdRwW/Fit-Active-Sports-Logo-Black2.png" 
+                             onerror="this.outerHTML='<div class=\'text-3xl font-black italic tracking-tighter leading-none text-zinc-900\'>FA</div>'" 
+                             alt="Fit Active Sports Logo" 
+                             class="h-11 w-auto object-contain">
+                        <span class="font-bold text-lg tracking-tight text-zinc-900 hidden sm:block ml-2">PromoPlanner</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="hidden sm:flex flex-col text-right">
+                            <span id="userEmailDisplay" class="text-[11px] text-zinc-400 font-bold tracking-widest uppercase"></span>
+                            <span class="text-xs font-semibold text-emerald-600 flex items-center gap-1.5 justify-end mt-0.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_4px_rgba(16,185,129,0.5)]"></span> Online
+                            </span>
+                        </div>
+                        <button id="btnLogout" class="bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-zinc-600 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors shadow-sm">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            
+            <!-- Controls Header -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                <!-- Tabs -->
+                <div class="flex space-x-1 bg-zinc-100/80 p-1 rounded-xl border border-zinc-200/60 shadow-inner">
+                    <button id="tabCalendar" class="px-5 py-2 text-sm font-semibold rounded-lg bg-white text-zinc-900 shadow-sm border border-zinc-200/50 transition-all">
+                        Calendar View
+                    </button>
+                    <button id="tabContent" class="px-5 py-2 text-sm font-semibold rounded-lg text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200/50 transition-all">
+                        Content Tab
+                    </button>
+                    <button id="tabData" class="px-5 py-2 text-sm font-semibold rounded-lg text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200/50 transition-all">
+                        Data Tab
+                    </button>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button id="toggleScheduleBtn" class="hidden bg-white border border-zinc-200 hover:bg-zinc-50 text-zinc-700 font-semibold py-2.5 px-4 rounded-xl transition-all shadow-sm text-sm flex items-center gap-2">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                        <span id="toggleScheduleText">Schedule Mode</span>
+                    </button>
+                    <button id="toggleFinBtn" class="hidden bg-white border border-zinc-200 hover:bg-zinc-50 text-zinc-700 font-semibold py-2.5 px-4 rounded-xl transition-all shadow-sm text-sm flex items-center gap-2">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        <span id="toggleFinText">Show Financials</span>
+                    </button>
+                    <button id="openAddModalBtn" class="bg-zinc-900 hover:bg-zinc-800 text-white font-semibold py-2.5 px-5 rounded-xl transition-all shadow-md flex items-center gap-2 flex-1 sm:flex-none justify-center">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                        New Promotion
+                    </button>
+                    <button id="openAddDataModalBtn" class="hidden bg-zinc-900 hover:bg-zinc-800 text-white font-semibold py-2.5 px-5 rounded-xl transition-all shadow-md flex items-center gap-2 flex-1 sm:flex-none justify-center">
+                        <i data-lucide="file-plus" class="w-5 h-5"></i>
+                        New Landing Page
+                    </button>
+                </div>
+            </div>
+
+            <!-- Views Container -->
+            <div class="bg-white rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-zinc-100 overflow-hidden">
+                
+                <!-- Calendar View -->
+                <div id="calendarView" class="p-4 sm:p-6 bg-zinc-50/30">
+                    <div id="calendar" class="min-w-[600px]"></div>
+                </div>
+
+                <!-- Content Tab (Table) View -->
+                <div id="contentView" class="hidden">
+                    <!-- Hide Financials Applied By Default -->
+                    <div class="overflow-auto hide-scrollbar w-full max-h-[75vh] transform-gpu" style="-webkit-overflow-scrolling: touch;">
+                        <table id="contentTable" class="w-full text-left whitespace-nowrap border-separate border-spacing-0 hide-financials">
+                            <thead>
+                                <!-- Dynamically generated via JS -->
+                            </thead>
+                            <tbody id="contentTableBody" class="text-sm">
+                                <!-- Data injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Data Tab View -->
+                <div id="dataView" class="hidden">
+                    <div class="overflow-auto hide-scrollbar w-full max-h-[75vh] transform-gpu" style="-webkit-overflow-scrolling: touch;">
+                        <table id="dataTable" class="w-full text-left whitespace-nowrap border-separate border-spacing-0">
+                            <thead>
+                                <tr class="text-[11px] uppercase tracking-widest text-zinc-500 font-semibold">
+                                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 text-zinc-700 border-b border-zinc-200">Product</th>
+                                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 text-zinc-700 border-b border-zinc-200">Title</th>
+                                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 border-b border-zinc-200">Versions</th>
+                                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 border-b border-zinc-200">Links</th>
+                                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 border-b border-zinc-200">Zipify Page Links</th>
+                                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 text-right border-b border-zinc-200">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTableBody" class="text-xs">
+                                <!-- Data injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div> <!-- End of appContainer -->
+
+    <!-- Add/Edit Landing Page Modal -->
+    <div id="addLandingPageModal" class="hidden fixed inset-0 bg-zinc-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col border border-zinc-100">
+            <div class="px-6 py-4 border-b border-zinc-100 flex justify-between items-center bg-white">
+                <h3 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                    <i data-lucide="file-text" class="w-5 h-5 text-zinc-700"></i>
+                    Landing Page Details
+                </h3>
+                <button id="closeAddDataModalIcon" class="text-zinc-400 hover:text-zinc-600 transition-colors bg-zinc-50 hover:bg-zinc-100 p-1.5 rounded-lg">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto hide-scrollbar bg-[#fafafa]">
+                <form id="addLandingPageForm" class="space-y-5 bg-white p-6 rounded-xl border border-zinc-100 shadow-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Product *</label>
+                            <input type="text" id="lp_product" required class="modern-input w-full" placeholder="Must match promotion">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Title *</label>
+                            <input type="text" id="lp_title" required class="modern-input w-full" placeholder="Must match promotion">
+                        </div>
+                    </div>
+                    
+                    <div class="border-t border-zinc-100 pt-4 mt-2">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="text-[11px] font-bold text-zinc-400 uppercase tracking-widest">Page Versions</h4>
+                            <button type="button" id="addLpRowBtn" class="text-xs text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1 bg-blue-50 px-2 py-1 rounded border border-blue-100 transition-colors">
+                                <i data-lucide="plus" class="w-3 h-3"></i> Add Row
+                            </button>
+                        </div>
+                        <div id="lpRowsContainer" class="space-y-3">
+                            <!-- Rows injected here via JS -->
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="bg-white px-6 py-4 border-t border-zinc-100 flex justify-end gap-3">
+                <button type="button" id="closeAddDataModalBtn" class="bg-white border border-zinc-200 text-zinc-600 px-5 py-2 rounded-xl text-sm font-semibold hover:bg-zinc-50 hover:text-zinc-900 transition-all shadow-sm">
+                    Cancel
+                </button>
+                <button type="submit" form="addLandingPageForm" id="submitLandingPageBtn" class="bg-zinc-900 hover:bg-zinc-800 text-white px-6 py-2 rounded-xl text-sm font-semibold transition-all shadow-md flex items-center gap-2">
+                    <i data-lucide="save" class="w-4 h-4"></i> Save Record
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Landing Pages Modal (From Content Tab) -->
+    <div id="viewLinksModal" class="hidden fixed inset-0 bg-zinc-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-hidden flex flex-col border border-zinc-100">
+            <div class="px-6 py-4 border-b border-zinc-100 flex justify-between items-center bg-white">
+                <h3 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                    <i data-lucide="link" class="w-5 h-5 text-blue-600"></i>
+                    Landing Pages
+                </h3>
+                <button id="closeViewLinksModal" class="text-zinc-400 hover:text-zinc-600 transition-colors bg-zinc-50 hover:bg-zinc-100 p-1.5 rounded-lg">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto hide-scrollbar bg-[#fafafa]">
+                <div id="viewLinksContainer" class="space-y-3">
+                    <!-- Links injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Promotion Modal -->
+    <div id="addPromoModal" class="hidden fixed inset-0 bg-zinc-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col border border-zinc-100">
+            
+            <div class="px-6 py-4 border-b border-zinc-100 flex justify-between items-center bg-white">
+                <h3 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                    <i data-lucide="layout-list" class="w-5 h-5 text-zinc-700"></i>
+                    Promotion Details
+                </h3>
+                <button id="closeAddModalIcon" class="text-zinc-400 hover:text-zinc-600 transition-colors bg-zinc-50 hover:bg-zinc-100 p-1.5 rounded-lg">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto hide-scrollbar bg-[#fafafa]">
+                <form id="addPromoForm" class="space-y-8 bg-white p-6 rounded-xl border border-zinc-100 shadow-sm">
+                    
+                    <!-- Basic Info -->
+                    <div>
+                        <h4 class="text-[11px] font-bold text-zinc-400 mb-4 uppercase tracking-widest border-b border-zinc-100 pb-2">Basic Info</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Product *</label>
+                                <input type="text" id="p_product" required class="modern-input w-full">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Title *</label>
+                                <input type="text" id="p_title" required class="modern-input w-full">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Priority</label>
+                                <select id="p_priority" class="modern-input w-full bg-white">
+                                    <option value="Normal">Normal</option>
+                                    <option value="High">High</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Publish Date (Start) *</label>
+                                <input type="date" id="p_start" required class="modern-input w-full">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">End Date *</label>
+                                <input type="date" id="p_end" required class="modern-input w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Details -->
+                    <div>
+                        <h4 class="text-[11px] font-bold text-zinc-400 mb-4 uppercase tracking-widest border-b border-zinc-100 pb-2">Context</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Short Description</label>
+                                <textarea id="p_description" rows="2" class="modern-input w-full"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Reason</label>
+                                <textarea id="p_reason" rows="2" class="modern-input w-full"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assets -->
+                    <div>
+                        <h4 class="text-[11px] font-bold text-zinc-400 mb-4 uppercase tracking-widest border-b border-zinc-100 pb-2">Creative Assets</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Video Ready?</label>
+                                <select id="p_videoReady" class="modern-input w-full bg-white">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="In Progress">In Progress</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Video GDrive Link</label>
+                                <input type="url" id="p_videoLink" placeholder="https://" class="modern-input w-full">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Photo Ready?</label>
+                                <select id="p_photoReady" class="modern-input w-full bg-white">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="In Progress">In Progress</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Photo GDrive Link</label>
+                                <input type="url" id="p_photoLink" placeholder="https://" class="modern-input w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financials -->
+                    <div>
+                        <h4 class="text-[11px] font-bold text-zinc-400 mb-4 uppercase tracking-widest border-b border-zinc-100 pb-2">Financials</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-5">
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Product Cost</label>
+                                <input type="number" step="0.01" id="p_productCost" class="modern-input w-full">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Shipping Cost</label>
+                                <input type="number" step="0.01" id="p_shippingCost" class="modern-input w-full">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Retail Price</label>
+                                <input type="number" step="0.01" id="p_retailPrice" class="modern-input w-full">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Gross Margin <span class="text-zinc-400 font-normal ml-1">(Auto)</span></label>
+                                <input type="text" id="p_grossMargin" readonly class="w-full bg-zinc-50 border border-zinc-100 rounded-lg px-3 py-2 text-zinc-500 text-sm outline-none cursor-not-allowed font-medium shadow-inner">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Break Even <span class="text-zinc-400 font-normal ml-1">(Auto)</span></label>
+                                <input type="number" step="0.01" id="p_breakEven" readonly class="w-full bg-zinc-50 border border-zinc-100 rounded-lg px-3 py-2 text-zinc-500 text-sm outline-none cursor-not-allowed font-medium shadow-inner">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Profit Per Unit <span class="text-zinc-400 font-normal ml-1">(Auto)</span></label>
+                                <input type="number" step="0.01" id="p_profitPerUnit" readonly class="w-full bg-zinc-50 border border-zinc-100 rounded-lg px-3 py-2 text-zinc-500 text-sm outline-none cursor-not-allowed font-medium shadow-inner">
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+            
+            <div class="bg-white px-6 py-4 border-t border-zinc-100 flex justify-end gap-3">
+                <button type="button" id="closeAddModalBtn" class="bg-white border border-zinc-200 text-zinc-600 px-5 py-2 rounded-xl text-sm font-semibold hover:bg-zinc-50 hover:text-zinc-900 transition-all shadow-sm">
+                    Cancel
+                </button>
+                <button type="submit" form="addPromoForm" id="submitPromoBtn" class="bg-zinc-900 hover:bg-zinc-800 text-white px-6 py-2 rounded-xl text-sm font-semibold transition-all shadow-md flex items-center gap-2">
+                    <i data-lucide="save" class="w-4 h-4"></i> Save Record
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- View Calendar Event Modal -->
+    <div id="eventModal" class="hidden fixed inset-0 bg-zinc-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all border border-zinc-100">
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 id="modalTitle" class="text-xl font-bold text-zinc-900 tracking-tight"></h3>
+                    <button id="btnCloseModalIcon" class="text-zinc-400 hover:text-zinc-600 transition-colors bg-zinc-50 hover:bg-zinc-100 p-1.5 rounded-lg">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between bg-zinc-50/80 p-3.5 rounded-xl border border-zinc-100">
+                        <div class="flex items-center gap-2.5 text-zinc-600">
+                            <i data-lucide="calendar" class="w-4 h-4 text-zinc-400"></i>
+                            <span id="modalDates" class="text-sm font-semibold"></span>
+                        </div>
+                        <span id="modalStatusBadge" class="px-3 py-1 text-xs font-bold rounded-full"></span>
+                    </div>
+
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1 block">Product</span>
+                        <p id="modalProduct" class="text-sm font-medium text-zinc-800"></p>
+                    </div>
+
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1 block">Description</span>
+                        <p id="modalDescription" class="text-sm text-zinc-600 whitespace-pre-wrap leading-relaxed"></p>
+                    </div>
+
+                    <div class="pt-3 border-t border-zinc-100">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2 block flex items-center gap-1">
+                            <i data-lucide="link" class="w-3 h-3"></i> Landing Pages
+                        </span>
+                        <div id="modalLandingPages" class="space-y-2">
+                            <!-- Injected Links -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-zinc-50/50 px-6 py-4 flex justify-between items-center border-t border-zinc-100">
+                <button id="btnDeleteEvent" class="flex items-center gap-2 text-red-500 hover:text-red-700 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm font-semibold">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i> Delete
+                </button>
+                <button id="btnCloseModal" class="bg-white border border-zinc-200 hover:bg-zinc-50 text-zinc-800 px-5 py-2 rounded-xl text-sm font-semibold transition-all shadow-sm">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, getDoc, getDocs, writeBatch, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Your specific Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDHfbzuFNy3qHFGc_1lE1BoTlmMHxERwsM",
+            authDomain: "promotion-calendar-7e5b2.firebaseapp.com",
+            projectId: "promotion-calendar-7e5b2",
+            storageBucket: "promotion-calendar-7e5b2.firebasestorage.app",
+            messagingSenderId: "788687492550",
+            appId: "1:788687492550:web:3cecd85e9242e417d1cec7",
+            measurementId: "G-60C89PXNZ1"
+        };
+        const appId = "promotion-calendar-7e5b2";
+
+        // Firebase Initialization
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        // Enable offline persistence
+        enableIndexedDbPersistence(db).catch((err) => {
+            if (err.code == 'failed-precondition') {
+                console.error("Multiple tabs open, persistence can only be enabled in one tab at a a time.");
+            } else if (err.code == 'unimplemented') {
+                console.error("The current browser does not support all of the features required to enable persistence");
+            }
+        });
+
+        // App State
+        let currentUser = null;
+        let unsubscribeSnapshot = null;
+        let unsubscribeDataSnapshot = null;
+        let calendar = null;
+        let eventToDeleteId = null;
+        let currentPromotions = [];
+        let currentLandingPages = [];
+        let currentEditId = null;
+        let currentDataEditId = null;
+        let financialsHidden = true; // Financials hidden by default
+        let isScheduleMode = false; // Track Schedule Mode state
+
+        // UI Helpers
+        const showToast = (msg, isSuccess = false) => {
+            const toast = document.getElementById('errorToast');
+            const icon = toast.querySelector('i');
+            document.getElementById('errorMsg').innerText = msg;
+            
+            if(isSuccess) {
+                toast.className = 'fixed top-4 right-4 bg-emerald-50 text-emerald-600 border border-emerald-200 px-6 py-3 rounded-xl shadow-lg z-[110] flex items-center gap-2 transition-opacity font-medium text-sm';
+                toast.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5"></i><span id="errorMsg">${msg}</span>`;
+            } else {
+                toast.className = 'fixed top-4 right-4 bg-red-50 text-red-600 border border-red-200 px-6 py-3 rounded-xl shadow-lg z-[110] flex items-center gap-2 transition-opacity font-medium text-sm';
+                toast.innerHTML = `<i data-lucide="alert-circle" class="w-5 h-5"></i><span id="errorMsg">${msg}</span>`;
+            }
+            
+            lucide.createIcons();
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 4000);
+        };
+        const showError = (msg) => showToast(msg, false);
+        const showSuccess = (msg) => showToast(msg, true);
+
+        // --- Resizable Columns Logic ---
+        const initResizableColumns = () => {
+            const tables = [document.getElementById('contentTable'), document.getElementById('dataTable')];
+            tables.forEach(table => {
+                if(!table) return;
+                const cols = table.querySelectorAll('th:not(.schedule-col)');
+                cols.forEach(col => {
+                    // Ensure header has position context for the resizer handle
+                    if (getComputedStyle(col).position === 'static') {
+                        col.style.position = 'relative';
+                    }
+                    
+                    if (!col.querySelector('.resizer')) {
+                        const resizer = document.createElement('div');
+                        resizer.classList.add('resizer');
+                        col.appendChild(resizer);
+
+                        let x = 0;
+                        let w = 0;
+
+                        const mouseDownHandler = function (e) {
+                            x = e.clientX;
+                            const styles = window.getComputedStyle(col);
+                            w = parseInt(styles.width, 10);
+                            
+                            // Prevent text selection while dragging
+                            document.body.style.userSelect = 'none';
+                            
+                            document.addEventListener('mousemove', mouseMoveHandler);
+                            document.addEventListener('mouseup', mouseUpHandler);
+                            resizer.classList.add('resizing');
+                        };
+
+                        const mouseMoveHandler = function (e) {
+                            const dx = e.clientX - x;
+                            const newWidth = Math.max(50, w + dx); // Set a minimum width limit
+                            const newWidthPx = `${newWidth}px`;
+                            
+                            col.style.minWidth = newWidthPx;
+                            col.style.maxWidth = newWidthPx;
+                            col.style.width = newWidthPx;
+                            
+                            // Update all cells in this column dynamically to override default truncation
+                            const colIndex = Array.from(col.parentNode.children).indexOf(col);
+                            const rows = table.querySelectorAll('tbody tr');
+                            rows.forEach(row => {
+                                const cell = row.children[colIndex];
+                                if (cell) {
+                                    cell.style.maxWidth = newWidthPx;
+                                    cell.style.width = newWidthPx;
+                                }
+                            });
+                        };
+
+                        const mouseUpHandler = function () {
+                            resizer.classList.remove('resizing');
+                            document.body.style.userSelect = '';
+                            document.removeEventListener('mousemove', mouseMoveHandler);
+                            document.removeEventListener('mouseup', mouseUpHandler);
+                        };
+
+                        resizer.addEventListener('mousedown', mouseDownHandler);
+                    }
+                });
+            });
+        };
+
+        // Global Copy Function for Links
+        document.addEventListener('click', (e) => {
+            const copyBtn = e.target.closest('.copy-btn');
+            if (copyBtn) {
+                const link = copyBtn.getAttribute('data-link');
+                const textArea = document.createElement("textarea");
+                textArea.value = link;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    const originalHTML = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i>';
+                    lucide.createIcons();
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalHTML;
+                        lucide.createIcons();
+                    }, 1500);
+                } catch (err) {
+                    console.error('Fallback: Oops, unable to copy', err);
+                }
+                document.body.removeChild(textArea);
+            }
+        });
+
+        // Logic: Calculate Status based on Dates
+        const calculateStatus = (startDateStr, endDateStr) => {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); 
+            
+            const start = new Date(startDateStr);
+            start.setHours(0, 0, 0, 0);
+            
+            const end = new Date(endDateStr);
+            end.setHours(23, 59, 59, 999); 
+
+            if (today < start) return "Planned";
+            if (today > end) return "Done";
+            return "In Progress";
+        };
+
+        // Logic: Get Color Hex by Status (Pastel Modern UI)
+        const getStatusColor = (status) => {
+            if (status === "Planned") return { bg: "#eff6ff", border: "#bfdbfe", text: "#3b82f6" }; // Soft Blue
+            if (status === "In Progress") return { bg: "#f5f3ff", border: "#ddd6fe", text: "#8b5cf6" }; // Soft Violet
+            if (status === "Done") return { bg: "#ecfdf5", border: "#a7f3d0", text: "#10b981" }; // Soft Emerald
+            return { bg: "#f4f4f5", border: "#e4e4e7", text: "#71717a" }; // Zinc
+        };
+
+        // Logic: Get Badge Classes by Status
+        const getStatusClasses = (status) => {
+            if (status === "Planned") return "bg-blue-50 text-blue-700 border border-blue-200/60";
+            if (status === "In Progress") return "bg-violet-50 text-violet-700 border border-violet-200/60";
+            if (status === "Done") return "bg-emerald-50 text-emerald-700 border border-emerald-200/60";
+            return "bg-zinc-100 text-zinc-700 border border-zinc-200";
+        };
+
+        // Logic: Get Badge Classes by Priority
+        const getPriorityClasses = (priority) => {
+            if (priority === "High") return "bg-red-50 text-red-700 border border-red-200/60";
+            if (priority === "Low") return "bg-emerald-50 text-emerald-700 border border-emerald-200/60";
+            return "bg-zinc-100 text-zinc-600 border border-zinc-200/60"; // Normal
+        };
+
+        // Date Helper: FullCalendar needs an exclusive end date for multi-day events
+        const addOneDay = (dateStr) => {
+            if (!dateStr) return null;
+            const [year, month, day] = dateStr.split('-');
+            const date = new Date(year, month - 1, day);
+            date.setDate(date.getDate() + 1);
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        };
+
+        // Date Helper: Safely parse a YYYY-MM-DD string into a local midnight Date object
+        const parseDateLocal = (dateStr) => {
+            if (!dateStr) return new Date(0);
+            const [y, m, d] = dateStr.split('-');
+            return new Date(y, m - 1, d);
+        };
+
+        // Helper: Generate 42-day timeline starting from the current week's Monday
+        const getTimelineDates = () => {
+            const dates = [];
+            const today = new Date();
+            const day = today.getDay(); // 0 is Sunday
+            // If today is Monday (1), diff is 0. If Tue (2), diff is -1. If Sun (0), diff is -6.
+            const diff = today.getDate() - day + (day === 0 ? -6 : 1); 
+            const startOfThisWeek = new Date(today.getFullYear(), today.getMonth(), diff);
+            startOfThisWeek.setHours(0,0,0,0);
+            
+            for (let i = 0; i < 42; i++) {
+                const d = new Date(startOfThisWeek);
+                d.setDate(d.getDate() + i);
+                dates.push(d);
+            }
+            return dates;
+        };
+
+        // UI Tab Switching Logic
+        const tabCalBtn = document.getElementById('tabCalendar');
+        const tabConBtn = document.getElementById('tabContent');
+        const tabDataBtn = document.getElementById('tabData');
+        const calView = document.getElementById('calendarView');
+        const conView = document.getElementById('contentView');
+        const dataView = document.getElementById('dataView');
+        const toggleFinBtn = document.getElementById('toggleFinBtn');
+        const toggleScheduleBtn = document.getElementById('toggleScheduleBtn');
+        const addPromoBtn = document.getElementById('openAddModalBtn');
+        const addDataBtn = document.getElementById('openAddDataModalBtn');
+
+        const switchTab = (tab) => {
+            const activeClass = "px-5 py-2 text-sm font-semibold rounded-lg bg-white text-zinc-900 shadow-sm border border-zinc-200/50 transition-all";
+            const inactiveClass = "px-5 py-2 text-sm font-semibold rounded-lg text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200/50 transition-all";
+
+            tabCalBtn.className = inactiveClass;
+            tabConBtn.className = inactiveClass;
+            tabDataBtn.className = inactiveClass;
+            calView.classList.add('hidden');
+            conView.classList.add('hidden');
+            dataView.classList.add('hidden');
+            toggleFinBtn.classList.add('hidden');
+            toggleScheduleBtn.classList.add('hidden');
+            addPromoBtn.classList.add('hidden');
+            addDataBtn.classList.add('hidden');
+
+            if (tab === 'calendar') {
+                tabCalBtn.className = activeClass;
+                calView.classList.remove('hidden');
+                addPromoBtn.classList.remove('hidden');
+                if (calendar) calendar.render();
+            } else if (tab === 'content') {
+                tabConBtn.className = activeClass;
+                conView.classList.remove('hidden');
+                toggleFinBtn.classList.remove('hidden');
+                toggleScheduleBtn.classList.remove('hidden');
+                toggleScheduleBtn.classList.add('flex');
+                addPromoBtn.classList.remove('hidden');
+                renderTable(); // Re-render in case it needs layout fix
+            } else if (tab === 'data') {
+                tabDataBtn.className = activeClass;
+                dataView.classList.remove('hidden');
+                addDataBtn.classList.remove('hidden');
+            }
+        };
+
+        tabCalBtn.addEventListener('click', () => switchTab('calendar'));
+        tabConBtn.addEventListener('click', () => switchTab('content'));
+        tabDataBtn.addEventListener('click', () => switchTab('data'));
+
+        // Toggle Financials Logic
+        toggleFinBtn.addEventListener('click', () => {
+            financialsHidden = !financialsHidden;
+            const table = document.getElementById('contentTable');
+            
+            if (financialsHidden) {
+                table.classList.add('hide-financials');
+                toggleFinBtn.innerHTML = '<i data-lucide="eye" class="w-4 h-4"></i><span id="toggleFinText">Show Financials</span>';
+            } else {
+                table.classList.remove('hide-financials');
+                toggleFinBtn.innerHTML = '<i data-lucide="eye-off" class="w-4 h-4"></i><span id="toggleFinText">Hide Financials</span>';
+            }
+            lucide.createIcons();
+        });
+
+        // Toggle Schedule Mode Logic
+        toggleScheduleBtn.addEventListener('click', () => {
+            isScheduleMode = !isScheduleMode;
+            const table = document.getElementById('contentTable');
+            
+            if (isScheduleMode) {
+                table.classList.add('schedule-mode-active');
+                toggleScheduleBtn.classList.replace('bg-white', 'bg-blue-50');
+                toggleScheduleBtn.classList.replace('text-zinc-700', 'text-blue-700');
+                toggleScheduleBtn.classList.replace('border-zinc-200', 'border-blue-200');
+                document.getElementById('toggleScheduleText').innerText = 'Standard View';
+            } else {
+                table.classList.remove('schedule-mode-active');
+                toggleScheduleBtn.classList.replace('bg-blue-50', 'bg-white');
+                toggleScheduleBtn.classList.replace('text-blue-700', 'text-zinc-700');
+                toggleScheduleBtn.classList.replace('border-blue-200', 'border-zinc-200');
+                document.getElementById('toggleScheduleText').innerText = 'Schedule Mode';
+            }
+            renderTable();
+        });
+
+        // Initialize Calendar
+        const initCalendar = () => {
+            const calendarEl = document.getElementById('calendar');
+            calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                height: 'auto',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek'
+                },
+                events: [],
+                eventClick: function(info) {
+                    openEventModal(info.event);
+                },
+                displayEventTime: false
+            });
+            calendar.render();
+        };
+
+        // Function to batch update order in Firestore
+        const updatePromotionOrder = async () => {
+            if (!currentUser) return;
+            const rows = Array.from(document.querySelectorAll('#contentTableBody tr'));
+            const batch = writeBatch(db);
+            let hasChanges = false;
+            
+            rows.forEach((row, index) => {
+                const id = row.getAttribute('data-id');
+                const promo = currentPromotions.find(p => p.id === id);
+                if (promo && promo.order !== index) {
+                    const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'promotions', id);
+                    batch.update(docRef, { order: index });
+                    promo.order = index; // Optimistically update local state to avoid flicker
+                    hasChanges = true;
+                }
+            });
+            
+            if (hasChanges) {
+                try {
+                    await batch.commit();
+                } catch (err) {
+                    console.error("Failed to save order", err);
+                    showError("Failed to save new order.");
+                }
+            }
+        };
+
+        // Render Data Table
+        const renderTable = () => {
+            const thead = document.querySelector('#contentTable thead');
+            const tbody = document.getElementById('contentTableBody');
+            
+            const timelineDates = getTimelineDates();
+            const daysOfWeek = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+            // 1. Render Table Header dynamically based on mode
+            let headerHTML = `
+                <tr class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">
+                    <th class="px-3 py-2.5 sticky top-0 left-0 bg-zinc-50 z-[40] border-b border-zinc-200 shadow-[1px_0_0_0_#e4e4e7] transform-gpu">Status</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 text-zinc-700 border-b border-zinc-200 min-w-[120px]">Product</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 text-zinc-700 border-b border-zinc-200 min-w-[120px]">Title</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 border-b border-zinc-200 standard-col">Landing Pages</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 border-b border-zinc-200 standard-col">Priority</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 border-b border-zinc-200">Publish Date</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 border-b border-zinc-200">End Date</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 border-b border-zinc-200 standard-col">Short Description</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 border-b border-zinc-200 standard-col">Reason</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 border-b border-zinc-200 standard-col">Video Ready?</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 border-b border-zinc-200 standard-col">Video Link</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 border-b border-zinc-200 standard-col">Photo Ready?</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 border-b border-zinc-200 standard-col">Photo Link</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 fin-col border-b border-zinc-200 standard-col">Product Cost</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 fin-col border-b border-zinc-200 standard-col">Shipping Cost</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 fin-col border-b border-zinc-200 standard-col">Gross Margin</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 fin-col border-b border-zinc-200 standard-col">Break Even</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 fin-col border-b border-zinc-200 standard-col">Retail Price</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 fin-col border-b border-zinc-200 standard-col">Profit/Unit</th>
+                    <th class="px-3 py-2.5 sticky top-0 bg-zinc-50 z-20 text-right border-b border-zinc-200 standard-col">Actions</th>
+            `;
+
+            if (isScheduleMode) {
+                const todayMidnight = new Date();
+                todayMidnight.setHours(0,0,0,0);
+                
+                timelineDates.forEach(d => {
+                    const isMonday = d.getDay() === 1;
+                    const monthStr = isMonday ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+                    const isToday = d.getTime() === todayMidnight.getTime();
+                    const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+
+                    let dayColorClass = 'text-blue-700 bg-blue-50'; // Mon-Fri
+                    if (isToday) {
+                        dayColorClass = 'text-white bg-emerald-500 shadow-sm ring-2 ring-emerald-100'; // Today
+                    } else if (isWeekend) {
+                        dayColorClass = 'text-red-700 bg-red-50'; // Sat-Sun
+                    }
+                    
+                    const zIndexClass = isMonday ? 'z-[30]' : 'z-20';
+
+                    headerHTML += `
+                        <th class="schedule-col sticky top-0 bg-white ${zIndexClass} border-b border-zinc-200 px-0 py-1 text-center min-w-[28px] max-w-[28px] border-x border-zinc-100 relative align-bottom pt-5 overflow-visible">
+                            ${isMonday ? `<div class="absolute top-0.5 left-1 text-[9px] text-zinc-800 font-extrabold whitespace-nowrap drop-shadow-sm tracking-tight pointer-events-none">${monthStr}</div>` : ''}
+                            <div class="mt-1 mb-0.5 flex flex-col items-center justify-center gap-0.5 relative z-10">
+                                <div class="text-[11px] font-bold w-5 h-5 flex items-center justify-center rounded ${dayColorClass}">${d.getDate()}</div>
+                                <div class="text-[8px] font-bold ${isToday ? 'text-emerald-600' : (isWeekend ? 'text-red-500' : 'text-blue-500')} uppercase">${daysOfWeek[d.getDay()]}</div>
+                            </div>
+                        </th>
+                    `;
+                });
+            }
+            headerHTML += `</tr>`;
+            thead.innerHTML = headerHTML;
+
+            // 2. Render Table Body
+            tbody.innerHTML = '';
+            tbody.className = 'text-xs'; // Ensure compact text
+
+            if (currentPromotions.length === 0) {
+                const colspan = isScheduleMode ? 20 + 42 : 20;
+                tbody.innerHTML = `<tr><td colspan="${colspan}" class="px-3 py-12 text-center text-zinc-400 italic border-b border-zinc-100/50">No promotions scheduled yet.</td></tr>`;
+                // Re-init resizers even if empty
+                setTimeout(initResizableColumns, 100);
+                return;
+            }
+
+            // Secure attributes to prevent matching bugs on titles with quotes
+            const escapeHTML = (str) => {
+                if (!str) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            };
+
+            // Sort by Custom Order first, fallback to Alphabetical/Date
+            const sorted = [...currentPromotions].sort((a, b) => {
+                const orderA = a.order !== undefined ? a.order : 999999;
+                const orderB = b.order !== undefined ? b.order : 999999;
+                if (orderA !== orderB) {
+                    return orderA - orderB;
+                }
+                const productCompare = (a.product || '').localeCompare(b.product || '');
+                if (productCompare !== 0) return productCompare;
+                return new Date(b.originalEnd) - new Date(a.originalEnd);
+            });
+
+            let dragSrcEl = null;
+
+            sorted.forEach(promo => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-zinc-50/80 transition-colors group";
+                tr.setAttribute('data-id', promo.id);
+                // Make the row draggable by default, but we control WHEN it drags in JS
+                tr.setAttribute('draggable', 'true');
+                
+                // Parse dates safely for timeline logic
+                const pStart = parseDateLocal(promo.start);
+                const pEnd = parseDateLocal(promo.originalEnd);
+                pEnd.setHours(23, 59, 59, 999);
+                const statusColors = getStatusColor(promo.status);
+
+                let scheduleCells = '';
+                if (isScheduleMode) {
+                    const todayMidnight = new Date();
+                    todayMidnight.setHours(0,0,0,0);
+
+                    timelineDates.forEach((tDate) => {
+                        const tDateMidnight = new Date(tDate);
+                        tDateMidnight.setHours(0,0,0,0);
+                        const isActive = tDateMidnight >= pStart && tDateMidnight <= pEnd;
+                        const isFirst = tDateMidnight.toDateString() === pStart.toDateString();
+                        const isLast = tDateMidnight.toDateString() === pEnd.toDateString();
+                        const isTodayBody = tDateMidnight.getTime() === todayMidnight.getTime();
+                        
+                        let cellContent = '';
+                        if (isActive) {
+                            let rounded = '';
+                            if (isFirst) rounded += ' rounded-l-sm';
+                            if (isLast) rounded += ' rounded-r-sm';
+                            cellContent = `<div class="h-5 w-full ${rounded}" style="background-color: ${statusColors.text}; opacity: 0.85; box-shadow: inset 0 1px 1px rgba(255,255,255,0.2);"></div>`;
+                        }
+
+                        const isWeekend = tDate.getDay() === 0 || tDate.getDay() === 6;
+                        let bgClass = isWeekend ? 'bg-red-50/30' : 'bg-white group-hover:bg-zinc-50/80';
+                        if (isTodayBody) bgClass = 'bg-emerald-50/30 border-x-emerald-200';
+
+                        scheduleCells += `
+                            <td class="schedule-col p-0 border-b border-zinc-100/70 border-x border-zinc-100 min-w-[28px] max-w-[28px] ${bgClass} transition-colors">
+                                <div class="flex items-center justify-center h-full px-0">
+                                    ${cellContent}
+                                </div>
+                            </td>
+                        `;
+                    });
+                }
+
+                tr.innerHTML = `
+                    <td class="px-3 py-2 sticky left-0 bg-white group-hover:bg-zinc-50 z-[30] border-b border-zinc-100/70 shadow-[1px_0_0_0_#f4f4f5] transform-gpu">
+                        <div class="flex items-center gap-1.5">
+                            <span class="drag-handle text-zinc-300 hover:text-zinc-600 transition-colors" title="Drag to reorder">
+                                <i data-lucide="grip-vertical" class="w-3.5 h-3.5 pointer-events-none"></i>
+                            </span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-md whitespace-nowrap ${getStatusClasses(promo.status)}">
+                                ${promo.status}
+                            </span>
+                        </div>
+                    </td>
+                    <td class="px-3 py-2 font-semibold text-zinc-900 border-b border-zinc-100/70 min-w-[120px] max-w-[200px] whitespace-normal break-words leading-snug">${promo.product || '-'}</td>
+                    <td class="px-3 py-2 font-medium text-zinc-700 border-b border-zinc-100/70 min-w-[120px] max-w-[200px] whitespace-normal break-words leading-snug">${promo.title || '-'}</td>
+                    <td class="px-3 py-2 border-b border-zinc-100/70 standard-col">
+                        <button class="view-links-btn bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold py-1 px-2.5 rounded text-[11px] transition-colors border border-blue-200/50 shadow-sm flex items-center gap-1" data-product="${escapeHTML(promo.product)}" data-title="${escapeHTML(promo.title)}">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Links
+                        </button>
+                    </td>
+                    <td class="px-3 py-2 border-b border-zinc-100/70 standard-col">
+                        <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded border ${getPriorityClasses(promo.priority)}">
+                            ${promo.priority || '-'}
+                        </span>
+                    </td>
+                    <td class="px-3 py-2 text-zinc-600 border-b border-zinc-100/70">
+                        <input type="date" value="${promo.start}" data-id="${promo.id}" class="inline-date-start bg-transparent border border-transparent hover:border-zinc-300 focus:border-zinc-400 focus:bg-white rounded px-1 py-0 outline-none cursor-pointer w-[110px] text-xs transition-all font-medium">
+                    </td>
+                    <td class="px-3 py-2 text-zinc-600 border-b border-zinc-100/70">
+                        <input type="date" value="${promo.originalEnd}" data-id="${promo.id}" class="inline-date-end bg-transparent border border-transparent hover:border-zinc-300 focus:border-zinc-400 focus:bg-white rounded px-1 py-0 outline-none cursor-pointer w-[110px] text-xs transition-all font-medium">
+                    </td>
+                    <td class="px-3 py-2 text-zinc-500 min-w-[120px] max-w-[200px] whitespace-normal break-words leading-snug border-b border-zinc-100/70 standard-col">${promo.description || '-'}</td>
+                    <td class="px-3 py-2 text-zinc-500 min-w-[120px] max-w-[180px] whitespace-normal break-words leading-snug border-b border-zinc-100/70 standard-col">${promo.reason || '-'}</td>
+                    <td class="px-3 py-2 text-zinc-600 border-b border-zinc-100/70 standard-col">${promo.videoReady || '-'}</td>
+                    <td class="px-3 py-2 border-b border-zinc-100/70 standard-col">${promo.videoLink ? `
+                        <div class="flex items-center gap-1">
+                            <a href="${promo.videoLink}" target="_blank" class="text-zinc-600 font-semibold hover:text-zinc-900 hover:underline">Link</a>
+                            <button class="copy-btn p-0.5 bg-zinc-100 hover:bg-zinc-200 rounded text-zinc-500 transition-colors" data-link="${promo.videoLink}" title="Copy Link"><i data-lucide="copy" class="w-3 h-3"></i></button>
+                        </div>
+                    ` : '-'}</td>
+                    <td class="px-3 py-2 text-zinc-600 border-b border-zinc-100/70 standard-col">${promo.photoReady || '-'}</td>
+                    <td class="px-3 py-2 border-b border-zinc-100/70 standard-col">${promo.photoLink ? `
+                        <div class="flex items-center gap-1">
+                            <a href="${promo.photoLink}" target="_blank" class="text-zinc-600 font-semibold hover:text-zinc-900 hover:underline">Link</a>
+                            <button class="copy-btn p-0.5 bg-zinc-100 hover:bg-zinc-200 rounded text-zinc-500 transition-colors" data-link="${promo.photoLink}" title="Copy Link"><i data-lucide="copy" class="w-3 h-3"></i></button>
+                        </div>
+                    ` : '-'}</td>
+                    <td class="px-3 py-2 text-zinc-600 fin-col font-medium border-b border-zinc-100/70 standard-col">${promo.productCost ? '$'+promo.productCost : '-'}</td>
+                    <td class="px-3 py-2 text-zinc-600 fin-col font-medium border-b border-zinc-100/70 standard-col">${promo.shippingCost ? '$'+promo.shippingCost : '-'}</td>
+                    <td class="px-3 py-2 text-zinc-600 fin-col font-medium border-b border-zinc-100/70 standard-col">${promo.grossMargin ? promo.grossMargin : '-'}</td>
+                    <td class="px-3 py-2 text-zinc-600 fin-col font-medium border-b border-zinc-100/70 standard-col">${promo.breakEven ? '$'+promo.breakEven : '-'}</td>
+                    <td class="px-3 py-2 text-zinc-600 fin-col font-medium border-b border-zinc-100/70 standard-col">${promo.retailPrice ? '$'+promo.retailPrice : '-'}</td>
+                    <td class="px-3 py-2 text-zinc-600 fin-col font-medium border-b border-zinc-100/70 standard-col">${promo.profitPerUnit ? '$'+promo.profitPerUnit : '-'}</td>
+                    <td class="px-3 py-2 text-right border-b border-zinc-100/70 standard-col">
+                        <button class="edit-btn bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold py-1 px-2.5 rounded text-[11px] transition-colors" data-id="${promo.id}">
+                            Edit
+                        </button>
+                    </td>
+                    ${scheduleCells}
+                `;
+                tbody.appendChild(tr);
+
+                // Setup secure drag and drop events
+                tr.addEventListener('dragstart', function(e) {
+                    // Only allow dragging if the user initiated the drag from the drag handle
+                    if (!e.target.closest('.drag-handle') && !e.explicitOriginalTarget?.closest('.drag-handle') && !e.target.querySelector('.drag-handle:active')) {
+                        // Advanced check: if the mouse isn't currently down on the handle, prevent drag
+                        const handleRect = this.querySelector('.drag-handle').getBoundingClientRect();
+                        if (e.clientX < handleRect.left || e.clientX > handleRect.right || e.clientY < handleRect.top || e.clientY > handleRect.bottom) {
+                            e.preventDefault();
+                            return false;
+                        }
+                    }
+
+                    dragSrcEl = this;
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', promo.id); 
+                    
+                    // Defer visual changes so the dragged ghost image looks normal
+                    setTimeout(() => {
+                        this.classList.add('dragging');
+                        this.style.opacity = '0.4';
+                    }, 0);
+                });
+
+                tr.addEventListener('dragover', function(e) {
+                    e.preventDefault(); // Necessary to allow dropping
+                    e.dataTransfer.dropEffect = 'move';
+                    return false;
+                });
+
+                tr.addEventListener('dragenter', function(e) {
+                    e.preventDefault();
+                    if (this !== dragSrcEl && dragSrcEl) {
+                        this.classList.add('drag-over');
+                    }
+                });
+
+                tr.addEventListener('dragleave', function(e) {
+                    this.classList.remove('drag-over');
+                });
+
+                tr.addEventListener('drop', async function(e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    this.classList.remove('drag-over');
+                    
+                    if (dragSrcEl && dragSrcEl !== this) {
+                        const allRows = Array.from(tbody.querySelectorAll('tr'));
+                        const srcIndex = allRows.indexOf(dragSrcEl);
+                        const targetIndex = allRows.indexOf(this);
+                        
+                        if (srcIndex < targetIndex) {
+                            this.after(dragSrcEl);
+                        } else {
+                            this.before(dragSrcEl);
+                        }
+                        
+                        await updatePromotionOrder();
+                    }
+                    dragSrcEl = null; // Reset
+                    return false;
+                });
+
+                tr.addEventListener('dragend', function(e) {
+                    this.classList.remove('dragging');
+                    this.style.opacity = '1';
+                    const rows = document.querySelectorAll('#contentTableBody tr');
+                    rows.forEach(row => row.classList.remove('drag-over'));
+                    dragSrcEl = null; // Reset
+                });
+            });
+
+            // Attach event listeners for inline date updates
+            document.querySelectorAll('.inline-date-start').forEach(input => {
+                input.addEventListener('change', async (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    const newStart = e.target.value;
+                    const promo = currentPromotions.find(p => p.id === id);
+                    if (!promo || !newStart) return;
+                    if (new Date(promo.originalEnd) < new Date(newStart)) {
+                        showError("Start date cannot be after end date.");
+                        e.target.value = promo.start; // revert visually
+                        return;
+                    }
+                    try {
+                        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'promotions', id);
+                        await updateDoc(docRef, { start: newStart });
+                    } catch (error) {
+                        showError("Failed to update start date.");
+                    }
+                });
+            });
+
+            document.querySelectorAll('.inline-date-end').forEach(input => {
+                input.addEventListener('change', async (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    const newEnd = e.target.value;
+                    const promo = currentPromotions.find(p => p.id === id);
+                    if (!promo || !newEnd) return;
+                    if (new Date(newEnd) < new Date(promo.start)) {
+                        showError("End date cannot be before start date.");
+                        e.target.value = promo.originalEnd; // revert visually
+                        return;
+                    }
+                    try {
+                        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'promotions', id);
+                        await updateDoc(docRef, { end: newEnd });
+                    } catch (error) {
+                        showError("Failed to update end date.");
+                    }
+                });
+            });
+
+            // Attach event listeners to edit buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    openEditModal(id);
+                });
+            });
+
+            // Attach event listeners to view links buttons
+            document.querySelectorAll('.view-links-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const product = e.currentTarget.getAttribute('data-product');
+                    const title = e.currentTarget.getAttribute('data-title');
+                    openViewLinksModal(product, title);
+                });
+            });
+            
+            lucide.createIcons();
+            
+            // Re-init resizers to account for new/hidden columns
+            setTimeout(initResizableColumns, 100);
+        };
+
+        // Render Data Tab Table
+        const renderDataTable = () => {
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = '';
+            tbody.className = 'text-xs'; // Make data tab compact too
+
+            if (currentLandingPages.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-3 py-12 text-center text-zinc-400 italic border-b border-zinc-100/50">No landing pages added yet.</td></tr>`;
+                return;
+            }
+
+            // Sort by Product alphabetically, then by Title
+            const sortedLPs = [...currentLandingPages].sort((a, b) => {
+                const productCompare = (a.product || '').localeCompare(b.product || '');
+                if (productCompare !== 0) return productCompare;
+                return (a.title || '').localeCompare(b.title || '');
+            });
+
+            sortedLPs.forEach(lp => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-zinc-50/80 transition-colors group";
+                
+                tr.innerHTML = `
+                    <td class="px-3 py-2 font-semibold text-zinc-900 border-b border-zinc-100/70 min-w-[120px] max-w-[200px] whitespace-normal break-words leading-snug">${lp.product || '-'}</td>
+                    <td class="px-3 py-2 font-medium text-zinc-700 border-b border-zinc-100/70 min-w-[120px] max-w-[200px] whitespace-normal break-words leading-snug">${lp.title || '-'}</td>
+                    <td class="px-3 py-2 text-zinc-600 border-b border-zinc-100/70">${lp.versions || '-'}</td>
+                    <td class="px-3 py-2 border-b border-zinc-100/70">${lp.links ? `
+                        <div class="flex items-center gap-1.5">
+                            <a href="${lp.links}" target="_blank" class="text-blue-600 font-medium hover:underline flex items-center gap-1"><i data-lucide="link" class="w-3 h-3"></i>Link</a>
+                            <button class="copy-btn p-0.5 bg-zinc-100 hover:bg-zinc-200 rounded text-zinc-500 transition-colors" data-link="${lp.links}" title="Copy Link"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    ` : '-'}</td>
+                    <td class="px-3 py-2 border-b border-zinc-100/70">${lp.zipify ? `
+                        <div class="flex items-center gap-1.5">
+                            <a href="${lp.zipify}" target="_blank" class="text-blue-600 font-medium hover:underline flex items-center gap-1"><i data-lucide="layout-template" class="w-3 h-3"></i>Zipify</a>
+                            <button class="copy-btn p-0.5 bg-zinc-100 hover:bg-zinc-200 rounded text-zinc-500 transition-colors" data-link="${lp.zipify}" title="Copy Link"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    ` : '-'}</td>
+                    <td class="px-3 py-2 text-right border-b border-zinc-100/70">
+                        <button class="edit-data-btn bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold py-1 px-2.5 rounded text-[11px] transition-colors mr-1" data-id="${lp.id}">Edit</button>
+                        <button class="delete-data-btn bg-red-50 hover:bg-red-100 text-red-600 font-semibold py-1 px-2.5 rounded text-[11px] transition-colors" data-id="${lp.id}">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.querySelectorAll('.edit-data-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    openEditDataModal(id);
+                });
+            });
+
+            document.querySelectorAll('.delete-data-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    if (confirm("Are you sure you want to delete this landing page record?")) {
+                        try {
+                            await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'landing_pages', id));
+                        } catch (err) {
+                            showError("Failed to delete landing page.");
+                        }
+                    }
+                });
+            });
+            
+            lucide.createIcons();
+        };
+
+        // Firestore Data Listener (Promotions)
+        const loadPromotions = (userId) => {
+            const promosRef = collection(db, 'artifacts', appId, 'users', userId, 'promotions');
+
+            if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+            unsubscribeSnapshot = onSnapshot(promosRef, (snapshot) => {
+                currentPromotions = [];
+                const calendarEvents = [];
+                
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const status = calculateStatus(data.start, data.end);
+                    const aestheticColors = getStatusColor(status);
+
+                    const fullData = {
+                        id: doc.id,
+                        status: status,
+                        order: data.order, // Capture manual order index
+                        product: data.product,
+                        title: data.title,
+                        priority: data.priority,
+                        start: data.start,
+                        originalEnd: data.end,
+                        description: data.description,
+                        reason: data.reason,
+                        videoReady: data.videoReady,
+                        videoLink: data.videoLink,
+                        photoReady: data.photoReady,
+                        photoLink: data.photoLink,
+                        productCost: data.productCost,
+                        shippingCost: data.shippingCost,
+                        grossMargin: data.grossMargin,
+                        breakEven: data.breakEven,
+                        retailPrice: data.retailPrice,
+                        profitPerUnit: data.profitPerUnit,
+                    };
+                    
+                    currentPromotions.push(fullData);
+
+                    // Add to calendar array with tailored modern coloring
+                    calendarEvents.push({
+                        id: doc.id,
+                        title: data.product ? `${data.product} - ${data.title || 'Untitled'}` : (data.title || 'Unnamed Promotion'),
+                        start: data.start,
+                        end: addOneDay(data.end),
+                        backgroundColor: aestheticColors.bg,
+                        borderColor: aestheticColors.border,
+                        textColor: aestheticColors.text,
+                        allDay: true,
+                        extendedProps: fullData
+                    });
+                });
+
+                // Update Calendar
+                if (calendar) {
+                    calendar.removeAllEvents();
+                    calendar.addEventSource(calendarEvents);
+                }
+
+                // Update Table
+                renderTable();
+
+            }, (error) => {
+                console.error("Firestore error:", error);
+                showError("Failed to sync calendar data.");
+            });
+        };
+
+        // Firestore Data Listener (Landing Pages)
+        const loadLandingPages = (userId) => {
+            const dataRef = collection(db, 'artifacts', appId, 'users', userId, 'landing_pages');
+
+            if (unsubscribeDataSnapshot) unsubscribeDataSnapshot();
+
+            unsubscribeDataSnapshot = onSnapshot(dataRef, (snapshot) => {
+                currentLandingPages = [];
+                snapshot.forEach(doc => {
+                    currentLandingPages.push({ id: doc.id, ...doc.data() });
+                });
+                renderDataTable();
+            }, (error) => {
+                console.error("Firestore error:", error);
+                showError("Failed to sync landing pages data.");
+            });
+        };
+
+        // --- Add/Edit Modal Logic (Promotions) ---
+        const addModal = document.getElementById('addPromoModal');
+        const openAddModalBtn = document.getElementById('openAddModalBtn');
+        const closeAddModalBtns = [document.getElementById('closeAddModalIcon'), document.getElementById('closeAddModalBtn')];
+        
+        // Auto-calculate Financials
+        const pCostInput = document.getElementById('p_productCost');
+        const sCostInput = document.getElementById('p_shippingCost');
+        const rPriceInput = document.getElementById('p_retailPrice');
+        const gmInput = document.getElementById('p_grossMargin');
+        const beInput = document.getElementById('p_breakEven');
+        const profitInput = document.getElementById('p_profitPerUnit');
+
+        const calculateFinancials = () => {
+            const cost = parseFloat(pCostInput.value) || 0;
+            const shipping = parseFloat(sCostInput.value) || 0;
+            const retail = parseFloat(rPriceInput.value); 
+
+            // Break Even = Cost + Shipping
+            beInput.value = (cost + shipping).toFixed(2);
+
+            if (isNaN(retail) || rPriceInput.value.trim() === '') {
+                gmInput.value = '';
+                profitInput.value = '';
+            } else {
+                // Profit = Retail - (Cost + Shipping)
+                profitInput.value = (retail - (cost + shipping)).toFixed(2);
+                
+                // Gross Margin = (Retail - Cost) / Retail
+                if (retail > 0) {
+                    gmInput.value = (((retail - cost) / retail) * 100).toFixed(2) + '%';
+                } else {
+                    gmInput.value = '0%';
+                }
+            }
+        };
+
+        pCostInput.addEventListener('input', calculateFinancials);
+        sCostInput.addEventListener('input', calculateFinancials);
+        rPriceInput.addEventListener('input', calculateFinancials);
+
+        openAddModalBtn.addEventListener('click', () => {
+            currentEditId = null;
+            document.getElementById('addPromoForm').reset();
+            calculateFinancials(); 
+            addModal.classList.remove('hidden');
+        });
+
+        const openEditModal = (id) => {
+            currentEditId = id;
+            const promo = currentPromotions.find(p => p.id === id);
+            if (!promo) return;
+
+            document.getElementById('p_product').value = promo.product || '';
+            document.getElementById('p_title').value = promo.title || '';
+            document.getElementById('p_priority').value = promo.priority || 'Normal';
+            document.getElementById('p_start').value = promo.start || '';
+            document.getElementById('p_end').value = promo.originalEnd || '';
+            document.getElementById('p_description').value = promo.description || '';
+            document.getElementById('p_reason').value = promo.reason || '';
+            document.getElementById('p_videoReady').value = promo.videoReady || 'No';
+            document.getElementById('p_videoLink').value = promo.videoLink || '';
+            document.getElementById('p_photoReady').value = promo.photoReady || 'No';
+            document.getElementById('p_photoLink').value = promo.photoLink || '';
+            document.getElementById('p_productCost').value = promo.productCost || '';
+            document.getElementById('p_shippingCost').value = promo.shippingCost || '';
+            document.getElementById('p_retailPrice').value = promo.retailPrice || '';
+            
+            calculateFinancials();
+            addModal.classList.remove('hidden');
+        };
+        
+        closeAddModalBtns.forEach(btn => btn.addEventListener('click', () => {
+            addModal.classList.add('hidden');
+        }));
+
+        // --- Add/Edit Modal Logic (Landing Pages) ---
+        const addDataModal = document.getElementById('addLandingPageModal');
+        const openAddDataModalBtn = document.getElementById('openAddDataModalBtn');
+        const closeAddDataModalBtns = [document.getElementById('closeAddDataModalIcon'), document.getElementById('closeAddDataModalBtn')];
+        const addLpRowBtn = document.getElementById('addLpRowBtn');
+
+        const createLpRow = (version = '', link = '', zipify = '') => {
+            const row = document.createElement('div');
+            row.className = 'lp-row grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-zinc-50/80 p-3 rounded-xl border border-zinc-200/60 relative';
+            row.innerHTML = `
+                <div class="md:col-span-3">
+                    <label class="block text-[10px] font-bold text-zinc-500 mb-1 uppercase tracking-wider">Version</label>
+                    <input type="text" class="lp-version modern-input w-full text-xs py-1.5" placeholder="e.g. V1" value="${version}">
+                </div>
+                <div class="md:col-span-4">
+                    <label class="block text-[10px] font-bold text-zinc-500 mb-1 uppercase tracking-wider">Main Link</label>
+                    <input type="url" class="lp-link modern-input w-full text-xs py-1.5" placeholder="https://" value="${link}">
+                </div>
+                <div class="md:col-span-4">
+                    <label class="block text-[10px] font-bold text-zinc-500 mb-1 uppercase tracking-wider">Zipify Link</label>
+                    <input type="url" class="lp-zipify modern-input w-full text-xs py-1.5" placeholder="https://" value="${zipify}">
+                </div>
+                <div class="md:col-span-1 flex justify-center pb-2">
+                    <button type="button" class="remove-lp-row text-zinc-400 hover:text-red-500 transition-colors" title="Remove Row"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+            `;
+            document.getElementById('lpRowsContainer').appendChild(row);
+            
+            row.querySelector('.remove-lp-row').addEventListener('click', () => {
+                if (document.querySelectorAll('.lp-row').length > 1) {
+                    row.remove();
+                } else {
+                    row.querySelector('.lp-version').value = '';
+                    row.querySelector('.lp-link').value = '';
+                    row.querySelector('.lp-zipify').value = '';
+                }
+            });
+            lucide.createIcons();
+        };
+
+        addLpRowBtn.addEventListener('click', () => {
+            createLpRow();
+        });
+
+        openAddDataModalBtn.addEventListener('click', () => {
+            currentDataEditId = null;
+            document.getElementById('addLandingPageForm').reset();
+            document.getElementById('lpRowsContainer').innerHTML = '';
+            addLpRowBtn.classList.remove('hidden');
+            
+            // Auto-populate 5 rows for standard 5 version workflow
+            for(let i=1; i<=5; i++) {
+                createLpRow(`V${i}`);
+            }
+            
+            addDataModal.classList.remove('hidden');
+        });
+
+        const openEditDataModal = (id) => {
+            currentDataEditId = id;
+            const lp = currentLandingPages.find(p => p.id === id);
+            if (!lp) return;
+
+            document.getElementById('lp_product').value = lp.product || '';
+            document.getElementById('lp_title').value = lp.title || '';
+            
+            document.getElementById('lpRowsContainer').innerHTML = '';
+            addLpRowBtn.classList.add('hidden'); // Hide +Add when editing single row
+            createLpRow(lp.versions || '', lp.links || '', lp.zipify || '');
+            
+            addDataModal.classList.remove('hidden');
+        };
+
+        closeAddDataModalBtns.forEach(btn => btn.addEventListener('click', () => {
+            addDataModal.classList.add('hidden');
+        }));
+
+        // --- View Links Modal Logic ---
+        const viewLinksModal = document.getElementById('viewLinksModal');
+        
+        const openViewLinksModal = (product, title) => {
+            const container = document.getElementById('viewLinksContainer');
+            container.innerHTML = '';
+
+            const matchedLinks = currentLandingPages.filter(lp => 
+                (lp.product || '').toLowerCase().trim() === (product || '').toLowerCase().trim() && 
+                (lp.title || '').toLowerCase().trim() === (title || '').toLowerCase().trim()
+            );
+
+            if (matchedLinks.length === 0) {
+                container.innerHTML = `<p class="text-zinc-500 text-sm text-center py-4">No landing pages found for this promotion.</p>`;
+            } else {
+                matchedLinks.forEach(lp => {
+                    container.innerHTML += `
+                        <div class="bg-white border border-zinc-200 p-4 rounded-xl shadow-sm">
+                            <span class="text-xs font-bold text-zinc-400 uppercase tracking-widest block mb-2">Version: <span class="text-zinc-800">${lp.versions || 'N/A'}</span></span>
+                            <div class="flex flex-col gap-2">
+                                ${lp.links ? `
+                                    <div class="flex items-center gap-1.5">
+                                        <a href="${lp.links}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm font-medium hover:underline flex items-center gap-1.5"><i data-lucide="link" class="w-4 h-4"></i> Main Link</a>
+                                        <button class="copy-btn p-1 bg-zinc-100 hover:bg-zinc-200 rounded text-zinc-500 transition-colors" data-link="${lp.links}" title="Copy Link"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                                    </div>
+                                ` : '<span class="text-xs text-zinc-400 italic">No main link provided</span>'}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            lucide.createIcons();
+            viewLinksModal.classList.remove('hidden');
+        };
+
+        document.getElementById('closeViewLinksModal').addEventListener('click', () => {
+            viewLinksModal.classList.add('hidden');
+        });
+
+        // --- Auth UI State ---
+        let isLoginMode = true;
+        const authView = document.getElementById('authView');
+        const appContainer = document.getElementById('appContainer');
+        const authForm = document.getElementById('authForm');
+        const toggleAuthModeBtn = document.getElementById('toggleAuthMode');
+        const authSubmitBtn = document.getElementById('authSubmitBtn');
+        const authModeText = document.getElementById('authModeText');
+
+        toggleAuthModeBtn.addEventListener('click', () => {
+            isLoginMode = !isLoginMode;
+            if (isLoginMode) {
+                authSubmitBtn.innerText = "Log In";
+                authModeText.innerText = "Need an account?";
+                toggleAuthModeBtn.innerText = "Sign Up";
+            } else {
+                authSubmitBtn.innerText = "Sign Up";
+                authModeText.innerText = "Already have an account?";
+                toggleAuthModeBtn.innerText = "Log In";
+            }
+        });
+
+        authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            
+            const originalText = authSubmitBtn.innerText;
+            authSubmitBtn.disabled = true;
+            authSubmitBtn.innerHTML = '<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white inline-block"></div>';
+
+            try {
+                if (isLoginMode) {
+                    await signInWithEmailAndPassword(auth, email, password);
+                } else {
+                    const userDocRef = doc(db, 'users', email.toLowerCase());
+                    const userDocSnap = await getDoc(userDocRef);
+                    
+                    if (!userDocSnap.exists()) {
+                        throw new Error("This email address is not on the invite list.");
+                    }
+                    
+                    await createUserWithEmailAndPassword(auth, email, password);
+                }
+            } catch (error) {
+                console.error("Auth error:", error);
+                let msg = error.message;
+                if (error.code === 'auth/invalid-credential') msg = "Incorrect email or password.";
+                if (error.code === 'auth/email-already-in-use') msg = "An account with this email already exists.";
+                showError(msg);
+            } finally {
+                authSubmitBtn.disabled = false;
+                authSubmitBtn.innerText = originalText;
+            }
+        });
+
+        document.getElementById('btnLogout').addEventListener('click', () => {
+            signOut(auth);
+        });
+
+        // Set up Auth Listener
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            document.getElementById('loadingOverlay').classList.add('hidden');
+            
+            if (user) {
+                authView.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+                document.getElementById('userEmailDisplay').innerText = user.email;
+                if (!calendar) initCalendar();
+                loadPromotions(user.uid);
+                loadLandingPages(user.uid);
+            } else {
+                authView.classList.remove('hidden');
+                appContainer.classList.add('hidden');
+                if (unsubscribeSnapshot) {
+                    unsubscribeSnapshot();
+                    unsubscribeSnapshot = null;
+                }
+                if (unsubscribeDataSnapshot) {
+                    unsubscribeDataSnapshot();
+                    unsubscribeDataSnapshot = null;
+                }
+            }
+        });
+
+        // Add/Edit Form Submission (Promotions)
+        document.getElementById('addPromoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const startVal = document.getElementById('p_start').value;
+            const endVal = document.getElementById('p_end').value;
+            
+            if (new Date(endVal) < new Date(startVal)) {
+                showError("End Date cannot be before Publish Date.");
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitPromoBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>';
+
+            try {
+                const promoData = {
+                    product: document.getElementById('p_product').value,
+                    title: document.getElementById('p_title').value,
+                    priority: document.getElementById('p_priority').value,
+                    start: startVal,
+                    end: endVal,
+                    description: document.getElementById('p_description').value,
+                    reason: document.getElementById('p_reason').value,
+                    videoReady: document.getElementById('p_videoReady').value,
+                    videoLink: document.getElementById('p_videoLink').value,
+                    photoReady: document.getElementById('p_photoReady').value,
+                    photoLink: document.getElementById('p_photoLink').value,
+                    productCost: document.getElementById('p_productCost').value,
+                    shippingCost: document.getElementById('p_shippingCost').value,
+                    grossMargin: document.getElementById('p_grossMargin').value,
+                    breakEven: document.getElementById('p_breakEven').value,
+                    retailPrice: document.getElementById('p_retailPrice').value,
+                    profitPerUnit: document.getElementById('p_profitPerUnit').value,
+                    updatedAt: new Date().toISOString()
+                };
+
+                if (currentEditId) {
+                    const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'promotions', currentEditId);
+                    await updateDoc(docRef, promoData);
+                } else {
+                    promoData.createdAt = new Date().toISOString();
+                    // Newly added promos will automatically go to the bottom of the list
+                    promoData.order = currentPromotions.length; 
+                    const promosRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'promotions');
+                    await addDoc(promosRef, promoData);
+                }
+
+                addModal.classList.add('hidden');
+                currentEditId = null;
+                showSuccess("Promotion saved successfully.");
+            } catch (error) {
+                console.error("Error saving doc:", error);
+                showError("Failed to save promotion.");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+
+        // Add/Edit Form Submission (Landing Pages)
+        document.getElementById('addLandingPageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+
+            const submitBtn = document.getElementById('submitLandingPageBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>';
+
+            try {
+                const product = document.getElementById('lp_product').value.trim();
+                const title = document.getElementById('lp_title').value.trim();
+                const timestamp = new Date().toISOString();
+                const rows = document.querySelectorAll('.lp-row');
+
+                if (currentDataEditId) {
+                    // Update single document
+                    const row = rows[0];
+                    const lpData = {
+                        product, title,
+                        versions: row.querySelector('.lp-version').value.trim(),
+                        links: row.querySelector('.lp-link').value.trim(),
+                        zipify: row.querySelector('.lp-zipify').value.trim(),
+                        updatedAt: timestamp
+                    };
+                    const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'landing_pages', currentDataEditId);
+                    await updateDoc(docRef, lpData);
+                } else {
+                    // Save multiple documents
+                    const promises = [];
+                    const lpRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'landing_pages');
+                    
+                    rows.forEach(row => {
+                        const versions = row.querySelector('.lp-version').value.trim();
+                        const links = row.querySelector('.lp-link').value.trim();
+                        const zipify = row.querySelector('.lp-zipify').value.trim();
+                        
+                        // Only add if user put a link in this row
+                        if (links !== '' || zipify !== '') {
+                            const lpData = {
+                                product, title, versions, links, zipify,
+                                createdAt: timestamp, updatedAt: timestamp
+                            };
+                            promises.push(addDoc(lpRef, lpData));
+                        }
+                    });
+                    
+                    if(promises.length > 0) {
+                        await Promise.all(promises);
+                    }
+                }
+
+                addDataModal.classList.add('hidden');
+                currentDataEditId = null;
+                showSuccess("Landing page(s) saved successfully.");
+            } catch (error) {
+                console.error("Error saving data:", error);
+                showError("Failed to save landing page.");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+
+        // View Event Modal Logic
+        const evModal = document.getElementById('eventModal');
+        
+        const openEventModal = (event) => {
+            const props = event.extendedProps;
+            document.getElementById('modalTitle').innerText = event.title;
+            
+            const startFormat = new Date(event.startStr).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+            const endFormat = new Date(props.originalEnd).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+            
+            document.getElementById('modalDates').innerText = startFormat === endFormat ? startFormat : `${startFormat}  →  ${endFormat}`;
+            
+            const statusBadge = document.getElementById('modalStatusBadge');
+            statusBadge.innerText = props.status;
+            statusBadge.className = `px-3 py-1 text-[11px] font-bold rounded-full ${getStatusClasses(props.status)}`;
+
+            document.getElementById('modalProduct').innerText = props.product || 'Not specified';
+            document.getElementById('modalDescription').innerText = props.description || 'No description provided.';
+
+            // Populate matched landing pages inside the event modal
+            const lpContainer = document.getElementById('modalLandingPages');
+            lpContainer.innerHTML = '';
+            
+            const matchedLinks = currentLandingPages.filter(lp => 
+                (lp.product || '').toLowerCase().trim() === (props.product || '').toLowerCase().trim() && 
+                (lp.title || '').toLowerCase().trim() === (props.title || '').toLowerCase().trim()
+            );
+
+            if (matchedLinks.length === 0) {
+                lpContainer.innerHTML = `<p class="text-xs text-zinc-400 italic">No landing pages attached.</p>`;
+            } else {
+                matchedLinks.forEach(lp => {
+                    let linkHtml = '';
+                    if (lp.links) linkHtml += `
+                        <div class="flex items-center gap-1.5">
+                            <a href="${lp.links}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm font-medium hover:underline flex items-center gap-1 whitespace-nowrap">
+                                <i data-lucide="link" class="w-3 h-3"></i>Main
+                            </a>
+                            <button class="copy-btn p-1 bg-zinc-100 hover:bg-zinc-200 rounded text-zinc-500 transition-colors" data-link="${lp.links}" title="Copy Link">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                    `;
+                    
+                    if(linkHtml !== '') {
+                        lpContainer.innerHTML += `
+                            <div class="flex items-center justify-between bg-zinc-50 border border-zinc-100 p-2 rounded-lg">
+                                <span class="text-xs font-semibold text-zinc-700">${lp.versions || 'Default'}</span>
+                                <div class="flex items-center gap-3 text-xs font-medium">
+                                    ${linkHtml}
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+                if(lpContainer.innerHTML === '') lpContainer.innerHTML = `<p class="text-xs text-zinc-400 italic">No valid main URLs found in attached landing pages.</p>`;
+            }
+            lucide.createIcons();
+
+            eventToDeleteId = event.id;
+            evModal.classList.remove('hidden');
+        };
+
+        const closeEventModal = () => {
+            evModal.classList.add('hidden');
+            eventToDeleteId = null;
+        };
+
+        document.getElementById('btnCloseModal').addEventListener('click', closeEventModal);
+        document.getElementById('btnCloseModalIcon').addEventListener('click', closeEventModal);
+
+        window.addEventListener('click', (e) => {
+            if (e.target === evModal) closeEventModal();
+            if (e.target === addModal) addModal.classList.add('hidden');
+            if (e.target === addDataModal) addDataModal.classList.add('hidden');
+            if (e.target === viewLinksModal) viewLinksModal.classList.add('hidden');
+        }); 
+
+        // Delete Event
+        document.getElementById('btnDeleteEvent').addEventListener('click', async () => {
+            if (!currentUser || !eventToDeleteId) return;
+
+            const btn = document.getElementById('btnDeleteEvent');
+            const originalContent = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-red-500"></div>';
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'promotions', eventToDeleteId);
+                await deleteDoc(docRef);
+                closeEventModal();
+                showSuccess("Promotion deleted.");
+            } catch (error) {
+                console.error("Error deleting doc:", error);
+                showError("Failed to delete promotion.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalContent;
+            }
+        });
+    </script>
+</body>
+</html>
